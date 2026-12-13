@@ -168,8 +168,10 @@ public class ReviewController {
     private UserDto convertToUserDto(User user, Boolean isAnonymous) {
         boolean anonymous = isAnonymous != null ? isAnonymous : false;
         if (anonymous) {
+            // The id links an anonymous review to the author's named ones, so only the author
+            // gets it back (the frontend uses it to show the edit and delete buttons)
             return UserDto.builder()
-                    .id(user.getId())
+                    .id(isCurrentUser(user) ? user.getId() : null)
                     .name("Anonymous")
                     .program(null)
                     .year(null)
@@ -182,5 +184,10 @@ public class ReviewController {
                 .program(user.getProgram())
                 .year(user.getYear())
                 .build();
+    }
+
+    private boolean isCurrentUser(User user) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && user.getEmail().equals(authentication.getName());
     }
 }
