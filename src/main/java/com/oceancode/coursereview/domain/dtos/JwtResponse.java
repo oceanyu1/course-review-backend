@@ -1,5 +1,6 @@
 package com.oceancode.coursereview.domain.dtos;
 
+import com.oceancode.coursereview.domain.entities.Role;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,4 +19,5 @@ public class JwtResponse {
     private String name;
     private String program;
     private Integer year;
+    private Role role;
 }

@@ -53,7 +53,7 @@ public class AuthController {
         String jwt = jwtUtil.generateToken(user.getEmail());
 
         return ResponseEntity.ok(new JwtResponse(user.getId(), jwt, user.getEmail(), user.getName(),
-                user.getProgram(), user.getYear()));
+                user.getProgram(), user.getYear(), user.getRole()));
     }
 
     @PostMapping("/login")
@@ -77,7 +77,7 @@ public class AuthController {
         String jwt = jwtUtil.generateToken(user.getEmail());
 
         return ResponseEntity.ok(new JwtResponse(user.getId(), jwt, user.getEmail(), user.getName(),
-                user.getProgram(), user.getYear()));
+                user.getProgram(), user.getYear(), user.getRole()));
     }
 
     @DeleteMapping("/delete")

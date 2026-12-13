@@ -37,6 +37,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/auth/**").permitAll()                    // Anyone can log in/register
                         .requestMatchers(HttpMethod.GET, "/api/courses/**").permitAll() // Anyone can view courses
                         .requestMatchers(HttpMethod.GET, "/api/departments").permitAll() // Anyone can see departments
