@@ -29,4 +29,14 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
-CMD ["java", "-jar", "app.jar"]
+# Size the JVM explicitly for a 512MB instance. Without these limits Java can size
+# itself from the host's RAM and get OOM-killed during startup.
+CMD ["java", \
+     "-XX:+UseSerialGC", \
+     "-Xms64m", \
+     "-Xmx160m", \
+     "-XX:MaxMetaspaceSize=160m", \
+     "-XX:ReservedCodeCacheSize=48m", \
+     "-XX:MaxDirectMemorySize=16m", \
+     "-Xss512k", \
+     "-jar", "app.jar"]
