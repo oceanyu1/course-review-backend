@@ -29,6 +29,16 @@ public class ErrorController {
         return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(InvalidEmailTokenException.class)
+    public ResponseEntity<ErrorDto> handleInvalidEmailTokenException(InvalidEmailTokenException ex) {
+        ErrorDto errorDto = ErrorDto.builder()
+                .status(HttpStatus.BAD_REQUEST.value())
+                .message(ex.getMessage())
+                .build();
+
+        return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(ReviewNotFoundException.class)
     public ResponseEntity<ErrorDto> handleReviewNotFoundException(ReviewNotFoundException ex) {
         log.error("Caught ReviewNotFoundException", ex);

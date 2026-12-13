@@ -1,12 +1,17 @@
 package com.oceancode.coursereview.controllers;
 
+import com.oceancode.coursereview.domain.dtos.CurrentUserResponse;
+import com.oceancode.coursereview.domain.dtos.ForgotPasswordRequest;
 import com.oceancode.coursereview.domain.dtos.JwtResponse;
 import com.oceancode.coursereview.domain.dtos.LoginRequest;
 import com.oceancode.coursereview.domain.dtos.RegisterRequest;
+import com.oceancode.coursereview.domain.dtos.ResetPasswordRequest;
+import com.oceancode.coursereview.domain.dtos.VerifyEmailRequest;
 import com.oceancode.coursereview.domain.entities.Role;
 import com.oceancode.coursereview.domain.entities.User;
 import com.oceancode.coursereview.security.JwtUtil;
 import com.oceancode.coursereview.security.LoginAttemptLimiter;
+import com.oceancode.coursereview.services.AccountService;
 import com.oceancode.coursereview.services.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +31,7 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final UserService userService;
+    private final AccountService accountService;
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
@@ -51,12 +57,13 @@ public class AuthController {
                 .build();
 
         userService.save(user);
+        accountService.sendVerificationEmail(user);
 
         // Generate JWT token
         String jwt = jwtUtil.generateToken(user.getEmail());
 
         return ResponseEntity.ok(new JwtResponse(user.getId(), jwt, user.getEmail(), user.getName(),
-                user.getProgram(), user.getYear(), user.getRole()));
+                user.getProgram(), user.getYear(), user.getRole(), user.getEmailVerifiedAt() != null));
     }
 
     @PostMapping("/login")
@@ -87,7 +94,41 @@ public class AuthController {
         String jwt = jwtUtil.generateToken(user.getEmail());
 
         return ResponseEntity.ok(new JwtResponse(user.getId(), jwt, user.getEmail(), user.getName(),
-                user.getProgram(), user.getYear(), user.getRole()));
+                user.getProgram(), user.getYear(), user.getRole(), user.getEmailVerifiedAt() != null));
+    }
+
+    @GetMapping("/me")
+    public CurrentUserResponse getCurrentUser(Authentication authentication) {
+        return CurrentUserResponse.from(userService.findByEmail(authentication.getName()));
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<Void> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+        accountService.verifyEmail(request.getToken());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/resend-verification")
+    public ResponseEntity<?> resendVerification(Authentication authentication) {
+        User user = userService.findByEmail(authentication.getName());
+        if (user.getEmailVerifiedAt() == null && !accountService.sendVerificationEmail(user)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body("Too many emails sent. Please check your inbox and spam folder, or try again in an hour.");
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    // Always succeeds, so it doesn't reveal which emails have accounts
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        accountService.requestPasswordReset(request.getEmail());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        accountService.resetPassword(request.getToken(), request.getPassword());
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/delete")

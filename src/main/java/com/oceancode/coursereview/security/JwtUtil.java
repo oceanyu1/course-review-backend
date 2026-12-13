@@ -6,6 +6,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.function.Function;
 
@@ -34,9 +36,18 @@ public class JwtUtil {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    public boolean isTokenValid(String token, String email) {
+    public boolean isTokenValid(String token, String email, Instant passwordChangedAt) {
         final String tokenEmail = extractEmail(token);
-        return (tokenEmail.equals(email) && !isTokenExpired(token));
+        return tokenEmail.equals(email) && !isTokenExpired(token) && !isIssuedBefore(token, passwordChangedAt);
+    }
+
+    private boolean isIssuedBefore(String token, Instant passwordChangedAt) {
+        if (passwordChangedAt == null) {
+            return false;
+        }
+        // Tokens only store whole seconds, so round down or a login right after a reset would be rejected
+        Instant issuedAt = extractClaim(token, Claims::getIssuedAt).toInstant();
+        return issuedAt.isBefore(passwordChangedAt.truncatedTo(ChronoUnit.SECONDS));
     }
 
     private boolean isTokenExpired(String token) {

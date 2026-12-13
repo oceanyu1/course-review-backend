@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -32,6 +33,12 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private Role role = Role.USER;
+
+    // Null until the user opens a link sent to their address. Needed to post reviews.
+    private Instant emailVerifiedAt;
+
+    // Logins from before this moment stop working. Null if the password was never reset.
+    private Instant passwordChangedAt;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

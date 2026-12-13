@@ -81,8 +81,10 @@ _Below are instructions on how to install the project and get it running locally
 4. Start with Docker Compose
    
    ```sh
-   docker-compose up
+   docker-compose up --build
    ```
+
+   Emails (verification and password reset links) are printed to the log instead of being sent.
 
 <!-- LICENSE -->
 ## License

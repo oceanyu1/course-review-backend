@@ -20,4 +20,5 @@ public class JwtResponse {
     private String program;
     private Integer year;
     private Role role;
+    private boolean emailVerified;
 }

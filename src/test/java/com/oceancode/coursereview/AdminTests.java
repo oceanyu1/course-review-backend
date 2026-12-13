@@ -3,10 +3,8 @@ package com.oceancode.coursereview;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.oceancode.coursereview.domain.entities.Role;
 import com.oceancode.coursereview.domain.entities.User;
-import com.oceancode.coursereview.repositories.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 import java.util.UUID;
@@ -17,9 +15,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class AdminTests extends ApiTestBase {
-
-    @Autowired
-    private UserRepository userRepository;
 
     private JsonNode admin;
     private JsonNode author;

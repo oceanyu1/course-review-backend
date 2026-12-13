@@ -38,6 +38,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/auth/me", "/api/auth/resend-verification").authenticated()
                         .requestMatchers("/api/auth/**").permitAll()                    // Anyone can log in/register
                         .requestMatchers(HttpMethod.GET, "/api/courses/**").permitAll() // Anyone can view courses
                         .requestMatchers(HttpMethod.GET, "/api/departments").permitAll() // Anyone can see departments

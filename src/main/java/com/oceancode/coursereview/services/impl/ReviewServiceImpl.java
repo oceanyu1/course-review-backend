@@ -35,6 +35,10 @@ public class ReviewServiceImpl implements ReviewService {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new CourseNotFoundException("Course does not exist"));
 
+        if (user.getEmailVerifiedAt() == null) {
+            throw new ReviewNotAllowedException("Please verify your email before posting a review.");
+        }
+
         if (hasUserReviewed(courseId, user)) {
             throw new ReviewNotAllowedException("You have already submitted a review for this course.");
         }
