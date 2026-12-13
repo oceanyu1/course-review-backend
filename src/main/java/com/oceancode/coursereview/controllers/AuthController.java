@@ -6,9 +6,11 @@ import com.oceancode.coursereview.domain.dtos.RegisterRequest;
 import com.oceancode.coursereview.domain.entities.Role;
 import com.oceancode.coursereview.domain.entities.User;
 import com.oceancode.coursereview.security.JwtUtil;
+import com.oceancode.coursereview.security.LoginAttemptLimiter;
 import com.oceancode.coursereview.services.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -27,6 +29,7 @@ public class AuthController {
     private final JwtUtil jwtUtil;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
+    private final LoginAttemptLimiter loginAttemptLimiter;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
@@ -58,6 +61,12 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginRequest request) {
+        if (!loginAttemptLimiter.tryAttempt(request.getEmail())) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body("Too many failed login attempts. Please try again in "
+                            + LoginAttemptLimiter.LOCK_DURATION.toMinutes() + " minutes.");
+        }
+
         try {
             // Authenticate user
             authenticationManager.authenticate(
@@ -69,6 +78,7 @@ public class AuthController {
             return ResponseEntity.badRequest()
                     .body("Error: Invalid email or password!");
         }
+        loginAttemptLimiter.reset(request.getEmail());
 
         // Get user details
         User user = userService.findByEmail(request.getEmail());
