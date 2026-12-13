@@ -72,6 +72,11 @@ _Below are instructions on how to install the project and get it running locally
    POSTGRES_DB=carleton_courses
    POSTGRES_USER=admin
    POSTGRES_PASSWORD=password
+   JWT_SECRET=<your generated secret>
+   ```
+   Generate a value for `JWT_SECRET` with:
+   ```sh
+   openssl rand -base64 64 | tr -d '\r\n'
    ```
 4. Start with Docker Compose
    

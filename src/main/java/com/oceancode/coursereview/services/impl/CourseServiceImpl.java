@@ -45,10 +45,7 @@ public class CourseServiceImpl implements CourseService {
         // If no search query, return all courses (filtered by department if specified)
         if (processedQuery == null || processedQuery.trim().isEmpty()) {
             if (effectiveDepartmentCode != null && !effectiveDepartmentCode.trim().isEmpty()) {
-                List<Course> courses = getCoursesByDepartment(effectiveDepartmentCode,
-                        pageable.getSort().toString().replace(": ", "_").toLowerCase());
-
-                return new PageImpl<>(courses, pageable, courses.size());
+                return courseRepository.findByDepartment_DepartmentCode(effectiveDepartmentCode, pageable);
             } else {
                 // Return all courses across all departments
                 return courseRepository.findAll(pageable);
@@ -57,21 +54,11 @@ public class CourseServiceImpl implements CourseService {
 
         // Regular search with query
         if (effectiveDepartmentCode != null && !effectiveDepartmentCode.trim().isEmpty()) {
-            List<Course> courses = courseRepository.searchByQueryAndDepartment(processedQuery,
-                    effectiveDepartmentCode, createSortString(pageable.getSort()));
-            return new PageImpl<>(courses, pageable, courses.size());
+            return courseRepository.searchByQueryAndDepartment(processedQuery, effectiveDepartmentCode, pageable);
         } else {
             return courseRepository.searchByQuery(processedQuery, pageable);
         }
     }
-
-    private String createSortString(Sort sort) {
-        if (sort.isEmpty()) return "courseNumber_asc";
-        Sort.Order order = sort.iterator().next();
-        String direction = order.getDirection().isAscending() ? "_asc" : "_desc";
-        return order.getProperty() + direction;
-    }
-
 
     private Sort createSort(String sortBy) {
         return switch (sortBy) {

@@ -11,7 +11,7 @@ import java.util.function.Function;
 
 @Component
 public class JwtUtil {
-    @Value("${jwt.secret:mySecretKeyForCourseReviewApp2024ThisIsAVeryLongSecretKeyThatMeetsTheHS512Requirements}")
+    @Value("${jwt.secret}")
     private String secretKey;
 
     @Value("${jwt.expiration:86400000}")

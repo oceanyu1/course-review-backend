@@ -26,6 +26,8 @@ import java.util.UUID;
             allowedHeaders = "*", methods = {RequestMethod.GET, RequestMethod.POST,
         RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.OPTIONS})
 public class CourseController {
+    private static final int MAX_PAGE_SIZE = 100;
+
     private final CourseService courseService;
 
     @GetMapping("/department/{departmentCode}")
@@ -54,8 +56,10 @@ public class CourseController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "60") int size,
             @RequestParam(defaultValue = "courseNumber_asc") String sortBy) {
-        Sort sort = createSort(sortBy);
-        Pageable pageable = PageRequest.of(page, size, sort);
+        // Many courses share a number or rating, so break ties to keep pages from overlapping
+        Sort sort = createSort(sortBy).and(Sort.by("courseNumber", "id"));
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, sort);
 
         Page<Course> coursePage = courseService.searchCourses(query, departmentCode, pageable);
         return coursePage.map(this::convertToCourseDto);
